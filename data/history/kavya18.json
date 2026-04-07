@@ -1,0 +1,16 @@
+[
+  {
+    "date": "2026-03-05 14:53:52",
+    "timeframe": "daily",
+    "study_ratio": 0.7792,
+    "distraction_ratio": 0.2208,
+    "study_minutes": 434,
+    "distraction_minutes": 123,
+    "total_minutes": 557,
+    "risk_level": "low_risk",
+    "performance": "excellent",
+    "motivation": "high_achiever",
+    "trend_class": "stable",
+    "youtube_intent": "study"
+  }
+]

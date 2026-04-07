@@ -1,0 +1,247 @@
+{
+  "amrutha1826": {
+    "password": "1086",
+    "role": "mentee",
+    "name": "Amrutha Reddy",
+    "mentor": "venkatesh18"
+  },
+  "venkatesh18": {
+    "password": "1826",
+    "role": "mentor",
+    "name": "Venkatesh",
+    "mentees": [
+      "amrutha1826",
+      "ragha",
+      "jahnavi11",
+      "lasya18",
+      "sowmya18",
+      "kavya18",
+      "hema18",
+      "sravya18",
+      "anushka18",
+      "rekha8"
+    ],
+    "requests": [
+      {
+        "mentee_id": "lasya18",
+        "mentee_name": "lasya",
+        "status": "accepted",
+        "sent_at": "2026-03-05 14:42:48"
+      },
+      {
+        "mentee_id": "kavya18",
+        "mentee_name": "kavya",
+        "status": "accepted",
+        "sent_at": "2026-03-05 14:54:02"
+      },
+      {
+        "mentee_id": "hema18",
+        "mentee_name": "hema",
+        "status": "accepted",
+        "sent_at": "2026-03-05 15:09:49"
+      },
+      {
+        "mentee_id": "sravya18",
+        "mentee_name": "sravya",
+        "status": "accepted",
+        "sent_at": "2026-03-05 15:14:48"
+      },
+      {
+        "mentee_id": "anushka18",
+        "mentee_name": "anushka",
+        "status": "accepted",
+        "sent_at": "2026-03-05 17:25:51"
+      },
+      {
+        "mentee_id": "rekha8",
+        "mentee_name": "rekha",
+        "status": "accepted",
+        "sent_at": "2026-03-05 19:09:54"
+      },
+      {
+        "mentee_id": "amrutha18",
+        "mentee_name": "Amrutha Reddy",
+        "status": "pending",
+        "sent_at": "2026-03-18 11:39:28"
+      },
+      {
+        "mentee_id": "127179033_at_sastra_ac_in",
+        "mentee_name": "Madhapur Raghasree",
+        "status": "pending",
+        "sent_at": "2026-04-06 17:49:43"
+      }
+    ]
+  },
+  "ragha": {
+    "password": "1234",
+    "role": "mentee",
+    "name": "Ragha sree",
+    "mentor": "venkatesh18"
+  },
+  "sowmya18": {
+    "password": "7890",
+    "role": "mentee",
+    "name": "sowmya",
+    "mentor": "venkatesh18"
+  },
+  "jahnavi11": {
+    "password": "3456",
+    "role": "mentee",
+    "name": "jahnavi",
+    "mentor": "venkatesh18"
+  },
+  "lasya18": {
+    "password": "2345",
+    "role": "mentee",
+    "name": "lasya",
+    "mentor": "venkatesh18",
+    "requests": [
+      {
+        "mentor_id": "venkatesh18",
+        "mentor_name": "Venkatesh",
+        "status": "accepted",
+        "sent_at": "2026-03-05 14:42:48"
+      }
+    ]
+  },
+  "kavya18": {
+    "password": "2356",
+    "role": "mentee",
+    "name": "kavya",
+    "mentor": "venkatesh18",
+    "requests": [
+      {
+        "mentor_id": "venkatesh18",
+        "mentor_name": "Venkatesh",
+        "status": "accepted",
+        "sent_at": "2026-03-05 14:54:02"
+      }
+    ]
+  },
+  "hema18": {
+    "password": "5678",
+    "role": "mentee",
+    "name": "hema",
+    "mentor": "venkatesh18",
+    "requests": [
+      {
+        "mentor_id": "venkatesh18",
+        "mentor_name": "Venkatesh",
+        "status": "accepted",
+        "sent_at": "2026-03-05 15:09:49"
+      }
+    ]
+  },
+  "sravya18": {
+    "password": "2356",
+    "role": "mentee",
+    "name": "sravya",
+    "mentor": "venkatesh18",
+    "requests": [
+      {
+        "mentor_id": "venkatesh18",
+        "mentor_name": "Venkatesh",
+        "status": "accepted",
+        "sent_at": "2026-03-05 15:14:48"
+      }
+    ]
+  },
+  "anushka18": {
+    "password": "0000",
+    "role": "mentee",
+    "name": "anushka",
+    "mentor": "venkatesh18",
+    "requests": [
+      {
+        "mentor_id": "venkatesh18",
+        "mentor_name": "Venkatesh",
+        "status": "accepted",
+        "sent_at": "2026-03-05 17:25:51"
+      }
+    ]
+  },
+  "rekha8": {
+    "password": "1234",
+    "role": "mentee",
+    "name": "rekha",
+    "mentor": "venkatesh18",
+    "requests": [
+      {
+        "mentor_id": "venkatesh18",
+        "mentor_name": "Venkatesh",
+        "status": "accepted",
+        "sent_at": "2026-03-05 19:09:54"
+      }
+    ]
+  },
+  "amrutha18": {
+    "password": "#Amrutha18",
+    "email": "127179065@sastra.ac.in",
+    "role": "mentee",
+    "name": "Amrutha Reddy",
+    "requests": [
+      {
+        "mentor_id": "venkatesh18",
+        "mentor_name": "Venkatesh",
+        "status": "pending",
+        "sent_at": "2026-03-18 11:39:28"
+      }
+    ],
+    "mentor": ""
+  },
+  "127179065_at_sastra_ac_in": {
+    "password": "",
+    "email": "127179065@sastra.ac.in",
+    "role": "admin",
+    "name": "V Amrutha Reddy",
+    "requests": [],
+    "mentor": ""
+  },
+  "127004082_at_sastra_ac_in": {
+    "password": "",
+    "email": "127004082@sastra.ac.in",
+    "role": "mentee",
+    "name": "Gorlagunta Venkatesulu Tejaswi",
+    "requests": [
+      {
+        "mentor_id": "127179033_at_sastra_ac_in",
+        "mentor_name": "Madhapur Raghasree",
+        "status": "accepted",
+        "sent_at": "2026-04-06 17:52:52"
+      }
+    ],
+    "mentor": "127179033_at_sastra_ac_in"
+  },
+  "127179033_at_sastra_ac_in": {
+    "password": "",
+    "email": "127179033@sastra.ac.in",
+    "role": "mentor",
+    "name": "Madhapur Raghasree",
+    "requests": [
+      {
+        "mentor_id": "venkatesh18",
+        "mentor_name": "Venkatesh",
+        "status": "pending",
+        "sent_at": "2026-04-06 17:49:43"
+      },
+      {
+        "mentee_id": "127004082_at_sastra_ac_in",
+        "mentee_name": "Gorlagunta Venkatesulu Tejaswi",
+        "status": "accepted",
+        "sent_at": "2026-04-06 17:52:52"
+      }
+    ],
+    "mentor": "",
+    "mentees": [
+      "127004082_at_sastra_ac_in"
+    ]
+  },
+  "127179056_at_sastra_ac_in": {
+    "password": "",
+    "email": "127179056@sastra.ac.in",
+    "role": "mentee",
+    "name": "Sowmya.V",
+    "requests": [],
+    "mentor": ""
+  }
+}

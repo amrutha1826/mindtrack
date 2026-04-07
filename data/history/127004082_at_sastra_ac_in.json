@@ -1,0 +1,44 @@
+[
+  {
+    "date": "2026-04-06 17:53:18",
+    "timeframe": "daily",
+    "study_ratio": 0.7248,
+    "distraction_ratio": 0.2752,
+    "study_minutes": 453,
+    "distraction_minutes": 172,
+    "total_minutes": 625,
+    "risk_level": "low_risk",
+    "performance": "good",
+    "motivation": "high_achiever",
+    "trend_class": "stable",
+    "youtube_intent": "study"
+  },
+  {
+    "date": "2026-04-06 18:43:10",
+    "timeframe": "daily",
+    "study_ratio": 0.6839,
+    "distraction_ratio": 0.3161,
+    "study_minutes": 383,
+    "distraction_minutes": 177,
+    "total_minutes": 560,
+    "risk_level": "low_risk",
+    "performance": "good",
+    "motivation": "consistent_performer",
+    "trend_class": "stable",
+    "youtube_intent": "study"
+  },
+  {
+    "date": "2026-04-06 18:52:12",
+    "timeframe": "daily",
+    "study_ratio": 0.6939,
+    "distraction_ratio": 0.3061,
+    "study_minutes": 399,
+    "distraction_minutes": 176,
+    "total_minutes": 575,
+    "risk_level": "low_risk",
+    "performance": "good",
+    "motivation": "consistent_performer",
+    "trend_class": "stable",
+    "youtube_intent": "study"
+  }
+]

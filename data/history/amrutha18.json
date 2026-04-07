@@ -1,0 +1,58 @@
+[
+  {
+    "date": "2026-03-18 11:38:58",
+    "timeframe": "daily",
+    "study_ratio": 0.5538,
+    "distraction_ratio": 0.4462,
+    "study_minutes": 144,
+    "distraction_minutes": 116,
+    "total_minutes": 260,
+    "risk_level": "low_risk",
+    "performance": "good",
+    "motivation": "consistent_performer",
+    "trend_class": "stable",
+    "youtube_intent": "balanced"
+  },
+  {
+    "date": "2026-03-18 11:43:48",
+    "timeframe": "daily",
+    "study_ratio": 0.7136,
+    "distraction_ratio": 0.2864,
+    "study_minutes": 289,
+    "distraction_minutes": 116,
+    "total_minutes": 405,
+    "risk_level": "low_risk",
+    "performance": "good",
+    "motivation": "high_achiever",
+    "trend_class": "stable",
+    "youtube_intent": "balanced"
+  },
+  {
+    "date": "2026-03-18 11:46:37",
+    "timeframe": "daily",
+    "study_ratio": 0.5273,
+    "distraction_ratio": 0.4727,
+    "study_minutes": 232,
+    "distraction_minutes": 208,
+    "total_minutes": 440,
+    "risk_level": "moderate_risk",
+    "performance": "average",
+    "motivation": "steady_learner",
+    "trend_class": "stable",
+    "youtube_intent": "balanced"
+  },
+  {
+    "date": "2026-03-18 11:48:50",
+    "timeframe": "daily",
+    "study_ratio": 0.6773,
+    "distraction_ratio": 0.3227,
+    "study_minutes": 447,
+    "distraction_minutes": 213,
+    "total_minutes": 660,
+    "risk_level": "low_risk",
+    "performance": "good",
+    "motivation": "consistent_performer",
+    "trend_class": "stable",
+    "youtube_intent": "study"
+  }
+]
