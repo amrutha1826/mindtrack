@@ -134,7 +134,10 @@ if _AUTHLIB:
         client_id=os.environ.get("GOOGLE_CLIENT_ID", ""),
         client_secret=os.environ.get("GOOGLE_CLIENT_SECRET", ""),
         server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
-        client_kwargs={"scope": "openid email profile"},
+        client_kwargs={
+            "scope": "openid email profile",
+            "token_endpoint_auth_method": "client_secret_post",
+        },
     )
 
 # ─────────────────────────────────────────────────────────────
@@ -458,9 +461,6 @@ def admin_mentor_tree():
 # ─────────────────────────────────────────────────────────────
 # GOOGLE OAUTH
 # ─────────────────────────────────────────────────────────────
-# ─────────────────────────────────────────────────────────────
-# GOOGLE OAUTH
-# ─────────────────────────────────────────────────────────────
 @app.route("/auth/google")
 def auth_google():
     if not _AUTHLIB:
@@ -483,38 +483,41 @@ def auth_google_callback():
         email    = (userinfo.get("email") or "").lower()
         name     = userinfo.get("name") or email.split("@")[0]
 
-        # Domain check — only SASTRA emails allowed
+        # Only SASTRA emails allowed
         if not (email.endswith("@sastra.ac.in") or email.endswith("@sastra.edu")):
             return redirect("/?google_error=domain")
 
-        # Get the role the user selected before Google login
         pending_role = session.pop("pending_role", None)
 
-        # Validate domain matches the selected role
+        # Students must use @sastra.ac.in
         if pending_role == "mentee" and not email.endswith("@sastra.ac.in"):
             return redirect("/?google_error=wrong_domain_student")
-      #  if pending_role in ("mentor") and not email.endswith("@sastra.edu"):
-      #      return redirect("/?google_error=wrong_domain_mentor")
 
-        # Determine role
-       # During testing — role is whatever the user selected
-        role = pending_role if pending_role in ("mentee", "mentor", "admin") else "mentee"
+        # Mentors and Admins must use @sastra.edu
+        if pending_role in ("mentor", "admin") and not email.endswith("@sastra.edu"):
+            return redirect("/?google_error=wrong_domain_mentor")
+
+        # Role assignment:
+        # @sastra.ac.in → always mentee
+        # @sastra.edu   → mentor by default; admin must be manually set in users.json
+        if email.endswith("@sastra.ac.in"):
+            role = "mentee"
+        else:
+            role = "mentor"
 
         users   = load_users()
         user_id = email.replace("@", "_at_").replace(".", "_")
 
         if user_id not in users:
-            # First time — auto-create account using Google name + email
+            # First login — auto-create using Google name + email
             base = {"password": "", "email": email, "role": role, "name": name, "requests": []}
-            if role in ("mentor", "admin"):
+            if role == "mentor":
                 base["mentees"] = []
             else:
                 base["mentor"] = ""
             users[user_id] = base
             save_users(users)
-        else:
-            # Returning user — always use their stored role
-            role = users[user_id].get("role", role)
+        # Returning users always keep stored role (preserves admin if manually set in users.json)
 
         user = users[user_id]
         session["user_id"] = user_id
