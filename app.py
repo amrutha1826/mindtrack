@@ -35,7 +35,6 @@ from history_manager import (
 
 # ─────────────────────────────────────────────────────────────
 # REAL AI ENGINE — LLM + RAG + LSTM
-# Loaded at module level so it works even with Flask debug reloader.
 # ─────────────────────────────────────────────────────────────
 import sys as _sys
 
@@ -112,7 +111,6 @@ def _ai_predict_trend(history: list) -> str:
     return "stable"
 
 # Load engine immediately at module import time
-# (Works correctly even with Flask debug reloader)
 _load_ai_engine()
 
 # ── Try to import Authlib for Google OAuth ──────────────────
@@ -183,6 +181,19 @@ def get_users():
 
 
 # ─────────────────────────────────────────────────────────────
+# SHARED HELPER: Mentor email validation (FIXED)
+# ─────────────────────────────────────────────────────────────
+def is_mentor_email(e):
+    """Accept any @<dept>.sastra.edu or @ict.sastra.ac.in"""
+    e = e.strip().lower()
+    if e.endswith(".sastra.edu") and e.count("@") == 1:
+        return True
+    if e.endswith("@ict.sastra.ac.in"):
+        return True
+    return False
+
+
+# ─────────────────────────────────────────────────────────────
 # AUTH DECORATORS
 # ─────────────────────────────────────────────────────────────
 def login_required(f):
@@ -227,7 +238,7 @@ def index():
         return f.read()
 
 # ─────────────────────────────────────────────────────────────
-# REGISTER
+# REGISTER (FIXED: uses shared is_mentor_email)
 # ─────────────────────────────────────────────────────────────
 @app.route("/register", methods=["POST"])
 def register():
@@ -246,19 +257,6 @@ def register():
         return jsonify({"error": "role must be mentor or mentee"}), 400
     if len(user_id) < 3:
         return jsonify({"error": "User ID must be at least 3 characters"}), 400
-
-    # Email domain enforcement
-    MENTOR_DOMAINS = [
-        "@cse.sastra.edu", "@it.sastra.edu", "@maths.sastra.edu",
-        "@eie.sastra.edu", "@core.sastra.edu", "@ict.sastra.ac.in",
-        "@ece.sastra.edu", "@mca.sastra.edu", "@eee.sastra.edu",
-        "@civil.sastra.edu", "@mech.sastra.edu", "@biotech.sastra.edu",
-        "@physics.sastra.edu", "@chem.sastra.edu", "@scbt.sastra.edu",
-        "@law.sastra.edu", "@education.sastra.edu",
-    ]
-
-    def is_mentor_email(e):
-        return any(e.endswith(d) for d in MENTOR_DOMAINS)
 
     if role == "mentee" and not email.endswith("@sastra.ac.in"):
         return jsonify({"error": "Student email must end with @sastra.ac.in"}), 400
@@ -471,7 +469,7 @@ def admin_mentor_tree():
     return jsonify(result)
 
 # ─────────────────────────────────────────────────────────────
-# GOOGLE OAUTH
+# GOOGLE OAUTH (FIXED: uses shared is_mentor_email)
 # ─────────────────────────────────────────────────────────────
 @app.route("/auth/google")
 def auth_google():
@@ -495,19 +493,7 @@ def auth_google_callback():
         email    = (userinfo.get("email") or "").lower()
         name     = userinfo.get("name") or email.split("@")[0]
 
-        # Only SASTRA emails allowed
-        MENTOR_DOMAINS = [
-            "@cse.sastra.edu", "@it.sastra.edu", "@maths.sastra.edu",
-            "@eie.sastra.edu", "@core.sastra.edu", "@ict.sastra.ac.in",
-            "@ece.sastra.edu", "@mca.sastra.edu", "@eee.sastra.edu",
-            "@civil.sastra.edu", "@mech.sastra.edu", "@biotech.sastra.edu",
-            "@physics.sastra.edu", "@chem.sastra.edu", "@scbt.sastra.edu",
-            "@law.sastra.edu", "@education.sastra.edu",
-        ]
-
-        def is_mentor_email(e):
-            return any(e.endswith(d) for d in MENTOR_DOMAINS)
-
+        # FIXED: Use the shared is_mentor_email function
         is_student = email.endswith("@sastra.ac.in")
         is_mentor  = is_mentor_email(email)
 
@@ -542,7 +528,6 @@ def auth_google_callback():
                 base["mentor"] = ""
             users[user_id] = base
             save_users(users)
-        # Returning users always keep stored role (preserves admin if manually set in users.json)
 
         user = users[user_id]
         session["user_id"] = user_id
@@ -556,6 +541,7 @@ def auth_google_callback():
         traceback.print_exc()
         print(f"Google OAuth error: {e}")
         return redirect("/?google_error=1")
+
 
 # ─────────────────────────────────────────────────────────────
 # MENTOR REQUEST SYSTEM
@@ -672,8 +658,6 @@ def mentor_accept(mentee_id):
 
     if mentee_id not in users or users[mentee_id]["role"] != "mentee":
         return jsonify({"error": "Mentee not found"}), 404
-    if mentee_id not in users.get(mentor_id, {}).get("mentees", []) if False else True:
-        pass
 
     mentee = users[mentee_id]
     mentor = users[mentor_id]
@@ -772,7 +756,7 @@ def analyze():
                   "at_risk_student"      if risk == "high_risk" and study_ratio < 0.15 else
                   "rising_star"          if risk == "high_risk" else "steady_learner")
 
-    # ── LLM context string (identical format to training data) ──
+    # ── LLM context string ──
     s_class  = "high" if study_ratio >= 0.55 else ("medium" if study_ratio >= 0.30 else "low")
     d_class  = "high" if distraction_ratio >= 0.55 else ("medium" if distraction_ratio >= 0.25 else "low")
     wm_label = "strong" if study_ratio > 0.5 else "weak"
@@ -1026,6 +1010,8 @@ def _push_notif(recipient_uid, notif_dict):
     _save_notifs(db)
 
 
+import uuid as _uuid
+
 @app.route("/notify", methods=["POST"])
 @login_required
 def send_notification():
@@ -1039,7 +1025,7 @@ def send_notification():
     message   = data.get("message", "").strip()
     to_all    = data.get("to_all",  False)
     targets   = data.get("targets", [])
-    role_filter = data.get("role", "all")   # 'all', 'mentor', 'mentee'
+    role_filter = data.get("role", "all")
 
     if not title or not message:
         return jsonify({"error": "Title and message required"}), 400
@@ -1048,18 +1034,15 @@ def send_notification():
     sender = users.get(uid, {}).get("name", uid)
     now    = datetime.utcnow().isoformat()
 
-    # Determine recipients
     if to_all:
         if role == "mentor":
-            # mentor can only notify their own mentees
             recipient_ids = users[uid].get("mentees", [])
         else:
-            # admin: filter by role_filter
             if role_filter == "mentor":
                 recipient_ids = [k for k,v in users.items() if v.get("role")=="mentor" and k!=uid]
             elif role_filter == "mentee":
                 recipient_ids = [k for k,v in users.items() if v.get("role")=="mentee"]
-            else:  # 'all' - everyone except self
+            else:
                 recipient_ids = [k for k in users if k != uid]
     else:
         recipient_ids = [t for t in targets if t in users and t != uid]
@@ -1138,8 +1121,6 @@ def _save_tasks(d):
     _write(TASKS_FILE, d)
 
 
-import uuid as _uuid
-
 @app.route("/tasks/assign", methods=["POST"])
 @mentor_required
 def assign_task():
@@ -1149,7 +1130,7 @@ def assign_task():
     data  = request.json or {}
     title = data.get("title", "").strip()
     desc  = data.get("description", "").strip()
-    due   = data.get("due_date", "").strip()      # YYYY-MM-DD
+    due   = data.get("due_date", "").strip()
     to_all  = data.get("to_all", False)
     targets = data.get("targets", [])
 
@@ -1180,7 +1161,7 @@ def assign_task():
             "description":  desc,
             "due_date":     due,
             "created_at":   now,
-            "status":       "pending",   # pending | completed | overdue
+            "status":       "pending",
             "completed_at": None,
         }
         inbox = db.get(rec, [])
@@ -1188,7 +1169,6 @@ def assign_task():
         db[rec] = inbox
         count += 1
 
-        # Push a notification too
         _push_notif(rec, {
             "id":        f"task_{tid}",
             "from_uid":  mentor_uid,
@@ -1280,7 +1260,6 @@ def add_personal_task():
     return jsonify({"ok": True, "task": task})
 
 
-# Mentor: view tasks assigned to their mentees
 @app.route("/mentor/tasks")
 @mentor_required
 def mentor_tasks_view():
@@ -1292,11 +1271,9 @@ def mentor_tasks_view():
     today      = datetime.now().strftime("%Y-%m-%d")
     for mid in allowed:
         tasks = db.get(mid, [])
-        # auto-mark overdue
         for t in tasks:
             if t["status"] == "pending" and t.get("due_date") and t["due_date"] < today:
                 t["status"] = "overdue"
-        # only tasks assigned by THIS mentor
         mine = [t for t in tasks if t.get("mentor_uid") == mentor_uid]
         if mine:
             name = users.get(mid, {}).get("name", mid)

@@ -90,7 +90,7 @@ def generate_otp(email: str) -> str:
     return code
 
 
-def verify_otp(email: str, code: str) -> tuple[bool, str]:
+def verify_otp(email: str, code: str) -> tuple:
     """
     Check the OTP for this email.
     Returns (True, "ok") on success.
@@ -114,67 +114,71 @@ def verify_otp(email: str, code: str) -> tuple[bool, str]:
         return False, "Incorrect code. Please try again."
 
     # Mark as used
-    store[email]["used"] = True
+    entry["used"] = True
     _save_otps(store)
     return True, "ok"
 
 
-def send_otp_email(to_email: str, code: str) -> tuple[bool, str]:
-    """
-    Send the OTP code to `to_email` via Gmail SMTP.
-    Returns (True, "") on success or (False, error_message) on failure.
+# ─────────────────────────────────────────────
+# SEND OTP VIA EMAIL
+# ─────────────────────────────────────────────
 
-    Set these in your .env:
-      MAIL_SENDER   = yourapp@gmail.com
-      MAIL_PASSWORD = xxxx xxxx xxxx xxxx   (Gmail App Password)
+def send_otp_email(email: str, code: str) -> bool:
+    """
+    Send the OTP code to the user's email via Gmail SMTP.
+    Returns True if sent successfully, False otherwise.
     """
     sender   = os.environ.get("MAIL_SENDER", "")
     password = os.environ.get("MAIL_PASSWORD", "")
 
     if not sender or not password:
-        return False, "MAIL_SENDER or MAIL_PASSWORD not set in .env"
-
-    # Build HTML email
-    html = f"""
-    <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;
-                background:#0d1225;color:#eef2ff;border-radius:12px;
-                padding:32px;border:1px solid rgba(255,255,255,0.08)">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
-        <div style="width:36px;height:36px;background:linear-gradient(135deg,#0099cc,#818cf8);
-                    border-radius:10px;display:flex;align-items:center;justify-content:center;
-                    font-size:18px">🧠</div>
-        <span style="font-size:22px;font-weight:800;
-                     background:linear-gradient(90deg,#00d4ff,#818cf8);
-                     -webkit-background-clip:text;-webkit-text-fill-color:transparent">MindTrack</span>
-      </div>
-      <h2 style="margin:0 0 8px;font-size:20px">Password Recovery</h2>
-      <p style="color:#7a8799;font-size:14px;margin:0 0 24px">
-        Your 6-digit recovery code is:
-      </p>
-      <div style="background:#131929;border:1px solid rgba(0,212,255,0.2);
-                  border-radius:10px;padding:20px;text-align:center;margin-bottom:24px">
-        <span style="font-size:38px;font-weight:900;letter-spacing:12px;
-                     color:#00d4ff;font-family:monospace">{code}</span>
-      </div>
-      <p style="color:#7a8799;font-size:13px;margin:0">
-        This code expires in <strong style="color:#eef2ff">10 minutes</strong>.<br>
-        If you didn't request this, ignore this email.
-      </p>
-    </div>
-    """
-
-    msg = MIMEMultipart("alternative")
-    msg["Subject"] = f"MindTrack — Your recovery code: {code}"
-    msg["From"]    = sender
-    msg["To"]      = to_email
-    msg.attach(MIMEText(html, "html"))
+        print(f"[auth] SMTP not configured. OTP for {email}: {code}")
+        return False
 
     try:
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = "MindTrack — Password Reset Code"
+        msg["From"]    = sender
+        msg["To"]      = email
+
+        html = f"""
+        <div style="font-family:sans-serif;max-width:400px;margin:auto;padding:30px;
+                    background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0">
+            <h2 style="color:#0B1F3A;margin-bottom:8px">🧠 MindTrack</h2>
+            <p style="color:#475569">Your password reset code is:</p>
+            <div style="font-size:32px;font-weight:800;letter-spacing:6px;
+                        color:#0096B4;text-align:center;padding:20px;
+                        background:#fff;border-radius:8px;border:1px solid #e2e8f0;
+                        margin:16px 0">{code}</div>
+            <p style="color:#64748b;font-size:13px">
+                This code expires in <b>10 minutes</b>.<br>
+                If you didn't request this, ignore this email.
+            </p>
+        </div>
+        """
+        msg.attach(MIMEText(html, "html"))
+
         with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
             server.login(sender, password)
-            server.sendmail(sender, to_email, msg.as_string())
-        return True, ""
-    except smtplib.SMTPAuthenticationError:
-        return False, "Gmail authentication failed. Check MAIL_SENDER and MAIL_PASSWORD in .env"
+            server.sendmail(sender, email, msg.as_string())
+
+        print(f"[auth] OTP sent to {email}")
+        return True
+
     except Exception as e:
-        return False, str(e)
+        print(f"[auth] Failed to send OTP email: {e}")
+        return False
+
+
+# ─────────────────────────────────────────────
+# RESET TOKEN (legacy — for link-based reset)
+# ─────────────────────────────────────────────
+
+def create_reset_token(email: str) -> str:
+    """Generate a reset token (reuses OTP infrastructure)."""
+    return generate_otp(email)
+
+
+def send_reset_email(email: str, token: str) -> bool:
+    """Send reset link via email."""
+    return send_otp_email(email, token)
