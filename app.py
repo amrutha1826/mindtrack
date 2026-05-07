@@ -248,10 +248,22 @@ def register():
         return jsonify({"error": "User ID must be at least 3 characters"}), 400
 
     # Email domain enforcement
+    MENTOR_DOMAINS = [
+        "@cse.sastra.edu", "@it.sastra.edu", "@maths.sastra.edu",
+        "@eie.sastra.edu", "@core.sastra.edu", "@ict.sastra.ac.in",
+        "@ece.sastra.edu", "@mca.sastra.edu", "@eee.sastra.edu",
+        "@civil.sastra.edu", "@mech.sastra.edu", "@biotech.sastra.edu",
+        "@physics.sastra.edu", "@chem.sastra.edu", "@scbt.sastra.edu",
+        "@law.sastra.edu", "@education.sastra.edu",
+    ]
+
+    def is_mentor_email(e):
+        return any(e.endswith(d) for d in MENTOR_DOMAINS)
+
     if role == "mentee" and not email.endswith("@sastra.ac.in"):
         return jsonify({"error": "Student email must end with @sastra.ac.in"}), 400
-    if role in ("mentor", "admin") and not email.endswith("@sastra.edu"):
-        return jsonify({"error": "Mentor / Admin email must end with @sastra.edu"}), 400
+    if role in ("mentor", "admin") and not is_mentor_email(email):
+        return jsonify({"error": "Mentor/Admin email must be a SASTRA dept email like @cse.sastra.edu, @ece.sastra.edu, @eee.sastra.edu etc."}), 400
 
     # Password validation
     if len(password) < 8:
@@ -484,23 +496,36 @@ def auth_google_callback():
         name     = userinfo.get("name") or email.split("@")[0]
 
         # Only SASTRA emails allowed
-        if not (email.endswith("@sastra.ac.in") or email.endswith("@sastra.edu")):
+        MENTOR_DOMAINS = [
+            "@cse.sastra.edu", "@it.sastra.edu", "@maths.sastra.edu",
+            "@eie.sastra.edu", "@core.sastra.edu", "@ict.sastra.ac.in",
+            "@ece.sastra.edu", "@mca.sastra.edu", "@eee.sastra.edu",
+            "@civil.sastra.edu", "@mech.sastra.edu", "@biotech.sastra.edu",
+            "@physics.sastra.edu", "@chem.sastra.edu", "@scbt.sastra.edu",
+            "@law.sastra.edu", "@education.sastra.edu",
+        ]
+
+        def is_mentor_email(e):
+            return any(e.endswith(d) for d in MENTOR_DOMAINS)
+
+        is_student = email.endswith("@sastra.ac.in")
+        is_mentor  = is_mentor_email(email)
+
+        if not (is_student or is_mentor):
             return redirect("/?google_error=domain")
 
         pending_role = session.pop("pending_role", None)
 
         # Students must use @sastra.ac.in
-        if pending_role == "mentee" and not email.endswith("@sastra.ac.in"):
+        if pending_role == "mentee" and not is_student:
             return redirect("/?google_error=wrong_domain_student")
 
-        # Mentors and Admins must use @sastra.edu
-        if pending_role in ("mentor", "admin") and not email.endswith("@sastra.edu"):
+        # Mentors and Admins must use a dept.sastra.edu email
+        if pending_role in ("mentor", "admin") and not is_mentor:
             return redirect("/?google_error=wrong_domain_mentor")
 
-        # Role assignment:
-        # @sastra.ac.in → always mentee
-        # @sastra.edu   → mentor by default; admin must be manually set in users.json
-        if email.endswith("@sastra.ac.in"):
+        # Role assignment based on email domain
+        if is_student:
             role = "mentee"
         else:
             role = "mentor"
